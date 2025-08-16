@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <!--
+      ===============================
+      PORTFOLIO DARK THEME — VERSION COMMENTÉE (FR)
+      ===============================
+      ▶ Objectif : conserver la même structure HTML/CSS/JS que ton code
+        et ajouter des commentaires détaillés en FR pour expliquer chaque bloc.
+      ▶ Remarques : j'ai aussi corrigé quelques petites erreurs (voir en bas du fichier).
+    -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hocine ABDALLAH | Dark Theme</title>
+
+    <!-- Tailwind via CDN (idéal pour prototyper). En production, préférer une build Tailwind. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Librairie d'icônes Font Awesome (version 6.4). -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Configuration Tailwind personnalisée (couleurs, police, mode sombre) -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class', // Le mode sombre est appliqué via la classe "dark" sur html/body si besoin
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0ea5e9',   // Bleu cyan — couleur d'accent
+                        secondary: '#7e22ce', // Violet — couleur d'accent secondaire
+                        dark: '#0f172a',      // Fond principal (bleu nuit)
+                        darker: '#020617',    // Fond secondaire (encore plus sombre)
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'], // Police principale du site
+                    },
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /*
+          ======================
+          CSS GLOBAL / UTILITAIRES
+          ======================
+          - On importe la police Inter
+          - On définit quelques helpers (textes en dégradé, hover des cartes, etc.)
+        */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        /* Style de base : police, fond sombre et couleur de texte claire (fallback si Tailwind ne charge pas) */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* correspond à "dark" */
+            color: #e2e8f0;            /* slate-200 */
+        }
+        
+        /* Texte en dégradé pour les titres/accents */
+        .gradient-text {
+            background: linear-gradient(90deg, #0ea5e9, #7e22ce);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        /* Effet d'élévation au survol sur les "cards" */
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(14, 165, 233, 0.2);
+        }
+        
+        /* Lien de navigation avec soulignement animé */
+        .nav-link { position: relative; }
+        .nav-link::after {
+            content: '';
+            position: absolute; left: 0; bottom: -2px;
+            width: 0; height: 2px;
+            background: linear-gradient(90deg, #0ea5e9, #7e22ce);
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after { width: 100%; }
+        .active::after { width: 100%; } /* Pour le lien actif */
+        
+        /* Pastille du timeline vertical (avant chaque item) */
+        .timeline-item::before {
+            content: '';
+            position: absolute; left: -7.5px; top: 0;
+            width: 15px; height: 15px; border-radius: 9999px;
+            background: linear-gradient(135deg, #0ea5e9, #7e22ce);
+        }
+        
+        /* Barres de compétences (conteneur + progression) */
+        .skill-bar { height: 8px; border-radius: 4px; background-color: #1e293b; }
+        .skill-progress {
+            height: 100%; border-radius: 4px;
+            background: linear-gradient(90deg, #0ea5e9, #7e22ce);
+            transition: width 1s ease-in-out; /* Animation fluide de la largeur */
+        }
+        
+        /* Carte des projets : léger effet embossé */
+        .project-card {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            box-shadow: 5px 5px 15px rgba(2, 6, 23, 0.5), -5px -5px 15px rgba(30, 41, 59, 0.5);
+        }
+        
+        /* Champs du formulaire de contact */
+        .contact-input {
+            background-color: #1e293b; /* slate-800 */
+            border: 1px solid #334155; /* slate-700 */
+            transition: all 0.3s ease;
+        }
+        .contact-input:focus {
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.2);
+        }
+        
+        /* Bouton primaire en dégradé */
+        .btn-primary { background: linear-gradient(90deg, #0ea5e9, #7e22ce); transition: all 0.3s ease; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(14, 165, 233, 0.3); }
+        
+        /* Icônes sociales animées au survol */
+        .social-icon { transition: all 0.3s ease; }
+        .social-icon:hover { transform: translateY(-3px); }
+        
+        /* Animation flottante (avatar) */
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .floating { animation: float 3s ease-in-out infinite; }
+    </style>
+</head>
+<body class="bg-dark text-slate-200">
+    <!-- ===================== -->
+    <!-- Barre de navigation   -->
+    <!-- ===================== -->
+    <nav class="fixed w-full bg-darker/80 backdrop-blur-sm z-50 shadow-lg">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <!-- Logo / marque. Astuce: remplace href="#" par #home si tu veux scroller vers le haut. -->
+                <a href="#" class="text-2xl font-bold gradient-text">Portfolio</a>
+                
+                <!-- Bouton du menu mobile (visible seulement sur < md) -->
+                <div class="md:hidden">
+                    <button id="menu-toggle" class="text-slate-200 hover:text-primary focus:outline-none" aria-label="Ouvrir le menu">
+                        <i class="fas fa-bars text-2xl" aria-hidden="true"></i>
+                    </button>
+                </div>
+                
+                <!-- Menu (desktop) affiché à partir de md -->
+                <div class="hidden md:flex space-x-8">
+                    <a href="#home" class="nav-link active">Home</a>
+                    <a href="#about" class="nav-link">About</a>
+                    <a href="#skills" class="nav-link">Skills</a>
+                    <a href="#projects" class="nav-link">Projects</a>
+                    <a href="#contact" class="nav-link">Contact</a>
+                </div>
+            </div>
+            
+            <!-- Menu mobile repliable -->
+            <div id="mobile-menu" class="hidden md:hidden mt-4 pb-2">
+                <a href="#home" class="block py-2 nav-link active">Home</a>
+                <a href="#about" class="block py-2 nav-link">About</a>
+                <a href="#skills" class="block py-2 nav-link">Skills</a>
+                <a href="#projects" class="block py-2 nav-link">Projects</a>
+                <a href="#contact" class="block py-2 nav-link">Contact</a>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- ===================== -->
+    <!-- Section Hero (Accueil) -->
+    <!-- ===================== -->
+    <section id="home" class="min-h-screen flex items-center pt-20">
+        <div class="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between">
+            <!-- Colonne texte -->
+            <div class="md:w-1/2 mb-12 md:mb-0">
+                <h1 class="text-4xl md:text-6xl font-bold mb-4">Hi, I'm <span class="gradient-text">Hocine ABDALLAH </span></h1>
+                <h2 class="text-2xl md:text-3xl font-semibold mb-6 text-slate-300">Frontend Developer</h2>
+                <p class="text-lg mb-8 text-slate-400 max-w-lg">
+                    I build exceptional digital experiences that are fast, accessible, and visually appealing. 
+                    Let's create something amazing together.
+                </p>
+                <!-- Boutons d'action -->
+                <div class="flex space-x-4">
+                    <a href="#contact" class="px-6 py-3 rounded-full btn-primary font-medium">Hire Me</a>
+                    <a href="#projects" class="px-6 py-3 rounded-full border border-primary text-primary font-medium hover:bg-primary/10 transition">View Work</a>
+                </div>
+                <!-- Liens sociaux (TODO: remplacer # par tes vrais liens) -->
+                <div class="flex mt-8 space-x-4">
+                    <a href="https://github.com/Houhou03DZ" class="social-icon text-xl w-10 h-10 flex items-center justify-center rounded-full bg-slate-800 hover:bg-primary" aria-label="GitHub">
+                        <i class="fab fa-github" aria-hidden="true"></i>
+                    </a>
+                    <a href="https://fr.linkedin.com/in/hocine-abdallah-740788136" class="social-icon text-xl w-10 h-10 flex items-center justify-center rounded-full bg-slate-800 hover:bg-blue-600" aria-label="LinkedIn">
+                        <i class="fab fa-linkedin-in" aria-hidden="true"></i>
+                 <!-- Instagram -->
+<a href="https://www.instagram.com/abdallah_hocine_03?igsh=MWZ2d2o3dHU5d3F6dg=="
+   class="social-icon text-xl w-10 h-10 flex items-center justify-center rounded-full bg-slate-800 hover:bg-pink-500"
+   aria-label="Instagram" target="_blank" rel="noopener">
+  <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+</a>
+
+<!-- Facebook -->
+<a href="https://www.facebook.com/share/1DKsA9kLex/?mibextid=wwXIfr"
+   class="social-icon text-xl w-10 h-10 flex items-center justify-center rounded-full bg-slate-800 hover:bg-blue-600"
+   aria-label="Facebook" target="_blank" rel="noopener">
+  <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
+</a>
+
+                </div>
+            </div>
+            <!-- Colonne image -->
+            <div class="md:w-1/2 flex justify-center">
+                <div class="relative w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96">
+                    <!-- Halo coloré flou derrière la photo de profil -->
+                    <div class="absolute inset-0 rounded-full bg-gradient-to-br from-primary to-secondary blur-xl opacity-20"></div>
+                    <!-- Image de profil -->
+                    <img src="Images/hp.jpg" 
+                         alt="Profile" 
+                         class="relative w-full h-full object-cover rounded-full border-4 border-slate-800 floating">
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- ============== -->
+    <!-- Section About  -->
+    <!-- ============== -->
+    <section id="about" class="py-20 bg-darker">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">About <span class="gradient-text">Me</span></h2>
+                <div class="w-20 h-1 bg-gradient-to-r from-primary to-secondary mx-auto"></div>
+            </div>
+            
+            <div class="flex flex-col md:flex-row items-center">
+                <!-- Bloc image avec halo -->
+                <div class="md:w-1/3 mb-8 md:mb-0 flex justify-center">
+                    <div class="relative w-64 h-64">
+                        <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary to-secondary blur-xl opacity-20"></div>
+                        <!-- CORRECTION: on ajoute un attribut alt valide au lieu de "About" perdu -->
+                        <img src="Images/hc.jpg" alt="Portrait" 
+                             class="relative w-full h-full object-cover rounded-2xl border-4 border-slate-800">
+                    </div>
+                </div>
+                
+                <!-- Bloc texte descriptif -->
+                <div class="md:w-2/3 md:pl-12">
+                    <h3 class="text-2xl font-bold mb-6">Who am I?</h3>
+                    <p class="text-slate-400 mb-6">
+                        I'm a passionate Full Stack Developer with over 1 years of experience creating modern web applications. 
+                        I specialize in JavaScript ecosystems including React, Node.js, and modern CSS frameworks.
+                    </p>
+                    
+                    <!-- Informations (grid responsive) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div>
+                            <h4 class="font-semibold mb-2">Name: <span class="text-slate-300">Hocine ABDALLAH</span></h4>
+                            <h4 class="font-semibold mb-2">Email: <span class="text-slate-300">Hocine.abdallah@hotmail.com</span></h4>
+                            <h4 class="font-semibold mb-2">Phone: <span class="text-slate-300">+1 (438) 835-5109</span></h4>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-2">Age: <span class="text-slate-300">22</span></h4>
+                            <h4 class="font-semibold mb-2">Experience: <span class="text-slate-300">1+ Years</span></h4>
+                            <h4 class="font-semibold mb-2">Location: <span class="text-slate-300">OTTAWA, CA</span></h4>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-4">
+                        <a href="#" class="px-6 py-3 rounded-full btn-primary font-medium">Download CV</a>
+                        <!-- CORRECTION: orthographe "Embauchez-moi" -->
+                        <a href="#contact" class="px-6 py-3 rounded-full border border-primary text-primary font-medium hover:bg-primary/10 transition">Hire me</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Timeline d'expérience -->
+            <div class="mt-20">
+                <h3 class="text-2xl font-bold mb-8 text-center">My <span class="gradient-text">Experience</span></h3>
+                
+                <div class="relative max-w-3xl mx-auto">
+                    <!-- Ligne centrale verticale -->
+                    <div class="absolute left-1/2 h-full w-0.5 bg-slate-700 transform -translate-x-1/2"></div>
+                    
+                    <!-- Item 1 (colonne droite) -->
+                    <div class="mb-8 flex justify-between items-center w-full timeline-item">
+                        <div class="order-1 w-5/12"></div>
+                        <div class="order-1 w-5/12 px-4 py-4 bg-slate-800 rounded-lg shadow-lg">
+                            <h4 class="text-lg font-bold mb-2">Développeur Web (Freelance)—Carrosserie YH Pro</h4>
+                            <p class="text-sm text-slate-400 mb-2">La cité • 2025 </p>
+                            <p class="text-slate-300">
+                              Built a professional mini-site that lets customers generate repair quotes and book appointments online. Added a service catalog with auto-calculated totals, PDF quote generation sent by email, and a secure contact form. Result: fewer back-and-forth messages and faster responses to leads.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Item 2 (colonne gauche) -->
+                    <div class="mb-8 flex justify-between items-center w-full timeline-item">
+                        <div class="order-1 w-5/12 px-4 py-4 bg-slate-800 rounded-lg shadow-lg">
+                            <h4 class="text-lg font-bold mb-2">Android Developer — AutoGuide (Personal Project)</h4>
+                            <p class="text-sm text-slate-400 mb-2">Digital Solutions • 2025</p>
+                            <p class="text-slate-300">
+                               Developed an Android app that showcases a car catalog with detail pages, persistent favorites, and quick access to the manufacturer’s site. Implemented smooth navigation (list → detail), local data loading, and one-tap sharing to highlight clean UI structure and solid UX practices.</p>
+                        </div>
+                        <div class="order-1 w-5/12"></div>
+                    </div>
+                    
+                    <!-- Item 3 (colonne droite) -->
+                    <div class="mb-8 flex justify-between items-center w-full timeline-item">
+                        <div class="order-1 w-5/12"></div>
+                        <div class="order-1 w-5/12 px-4 py-4 bg-slate-800 rounded-lg shadow-lg">
+                            <h4 class="text-lg font-bold mb-2">Full-Stack Developer — Club Manager (Dashboard & API)</h4>
+                            <p class="text-sm text-slate-400 mb-2">StartUp La Cité • 2025</p>
+                            <p class="text-slate-300">
+                               Created a dashboard to track members, activities, and participation for a small club. Built a REST API to expose data and a clean UI with filters, charts, and CSV export. Delivered actionable KPIs (participation rate, activity breakdown) to support decision-making..
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- =============== -->
+    <!-- Section Skills  -->
+    <!-- =============== -->
+    <section id="skills" class="py-20 bg-dark">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">My <span class="gradient-text">Skills</span></h2>
+                <div class="w-20 h-1 bg-gradient-to-r from-primary to-secondary mx-auto"></div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <!-- Colonne : compétences techniques -->
+                <div>
+                    <h3 class="text-2xl font-bold mb-6">Technical Skills</h3>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">HTML/CSS</span>
+                                <span>75%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" style="width: 75%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">JavaScript</span>
+                                <span>70%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" style="width: 70%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">React</span>
+                                <span>70%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" style="width: 70%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">Node.js</span>
+                                <span>70%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" style="width: 70%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Colonne : soft skills -->
+                <div>
+                    <h3 class="text-2xl font-bold mb-6">Professional Skills</h3>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">Communication</span>
+                                <span>80%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" style="width: 90%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">Teamwork</span>
+                                <span>85%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" style="width: 85%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">Problem Solving</span>
+                                <span>95%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" style="width: 95%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">Creativity</span>
+                                <span>80%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" style="width: 80%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Outils & technologies (grille responsive) -->
+            <div class="mt-16">
+                <h3 class="text-2xl font-bold mb-8 text-center">Tools & <span class="gradient-text">Technologies</span></h3>
+                
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+                    <!-- Chaque item = icône + label -->
+                    <div class="flex flex-col items-center p-6 bg-slate-800 rounded-lg card-hover">
+                        <i class="fab fa-html5 text-4xl text-orange-500 mb-2" aria-hidden="true"></i>
+                        <span>HTML5</span>
+                    </div>
+                    <div class="flex flex-col items-center p-6 bg-slate-800 rounded-lg card-hover">
+                        <i class="fab fa-css3-alt text-4xl text-blue-500 mb-2" aria-hidden="true"></i>
+                        <span>CSS3</span>
+                    </div>
+                    <div class="flex flex-col items-center p-6 bg-slate-800 rounded-lg card-hover">
+                        <i class="fab fa-js text-4xl text-yellow-400 mb-2" aria-hidden="true"></i>
+                        <span>JavaScript</span>
+                    </div>
+                    <div class="flex flex-col items-center p-6 bg-slate-800 rounded-lg card-hover">
+                        <i class="fab fa-react text-4xl text-blue-400 mb-2" aria-hidden="true"></i>
+                        <span>React</span>
+                    </div>
+                    <div class="flex flex-col items-center p-6 bg-slate-800 rounded-lg card-hover">
+                        <i class="fab fa-node-js text-4xl text-green-500 mb-2" aria-hidden="true"></i>
+                        <span>Node.js</span>
+                    </div>
+                    <div class="flex flex-col items-center p-6 bg-slate-800 rounded-lg card-hover">
+                        <i class="fas fa-database text-4xl text-blue-300 mb-2" aria-hidden="true"></i>
+                        <span>MongoDB</span>
+                    </div>
+                    <div class="flex flex-col items-center p-6 bg-slate-800 rounded-lg card-hover">
+                        <i class="fab fa-git-alt text-4xl text-orange-600 mb-2" aria-hidden="true"></i>
+                        <span>Git</span>
+                    </div>
+                    <div class="flex flex-col items-center p-6 bg-slate-800 rounded-lg card-hover">
+                        <i class="fab fa-npm text-4xl text-red-500 mb-2" aria-hidden="true"></i>
+                        <span>npm</span>
+                    </div>
+                    <div class="flex flex-col items-center p-6 bg-slate-800 rounded-lg card-hover">
+                        <i class="fab fa-sass text-4xl text-pink-500 mb-2" aria-hidden="true"></i>
+                        <span>Sass</span>
+                    </div>
+                    <div class="flex flex-col items-center p-6 bg-slate-800 rounded-lg card-hover">
+                        <i class="fab fa-figma text-4xl text-purple-500 mb-2" aria-hidden="true"></i>
+                        <span>Figma</span>
+                    </div>
+                    <div class="flex flex-col items-center p-6 bg-slate-800 rounded-lg card-hover">
+                        <i class="fas fa-terminal text-4xl text-gray-300 mb-2" aria-hidden="true"></i>
+                        <span>VS Code</span>
+                    </div>
+                    <div class="flex flex-col items-center p-6 bg-slate-800 rounded-lg card-hover">
+                        <i class="fab fa-linux text-4xl text-white mb-2" aria-hidden="true"></i>
+                        <span>Linux</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- ================= -->
+    <!-- Section Projects  -->
+    <!-- ================= -->
+    <!-- =========================
+     PROJECTS SECTION
+     - Tailwind utility classes for layout & theming
+     - Font Awesome used for icons
+     ========================= -->
+<section id="projects" class="py-20 bg-darker">
+  <div class="container mx-auto px-6">
+    <!-- Section header -->
+    <div class="text-center mb-16">
+      <h2 class="text-3xl md:text-4xl font-bold mb-4">
+        My <span class="gradient-text">Projects</span>
+      </h2>
+      <div class="w-20 h-1 bg-gradient-to-r from-primary to-secondary mx-auto"></div>
+    </div>
+
+    <!-- Responsive projects grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <!-- =================
+           Project 1 card
+           ================= -->
+      <div class="project-card rounded-xl overflow-hidden card-hover">
+        <!-- Thumbnail -->
+        <div class="h-48 overflow-hidden">
+          <img
+            src="Images/1.png"
+            alt="Estimate Simulator — Carrosserie YH Pro preview"
+            class="w-full h-full object-cover"
+          />
+        </div>
+
+        <!-- Body -->
+        <div class="p-6">
+          <h3 class="text-xl font-bold mb-2">Estimate Simulator — Carrosserie YH Pro</h3>
+          <p class="text-slate-400 mb-4">
+            Mini-site that lets customers calculate a repair estimate and book an appointment online.
+            Highlights: auto-calculated total • PDF quote by email • responsive interface
+          </p>
+
+          <!-- Tech stack badges -->
+          <div class="flex flex-wrap gap-2 mb-4">
+            <span class="px-3 py-1 bg-slate-700 rounded-full text-sm">HTML</span>
+            <span class="px-3 py-1 bg-slate-700 rounded-full text-sm">JavaScript</span>
+            <span class="px-3 py-1 bg-slate-700 rounded-full text-sm">Netlify</span>
+          </div>
+
+          <!-- Links -->
+          <div class="flex space-x-3">
+            <a href="https://houhou03dz.github.io/carrosserie-yh-pro" class="text-primary hover:text-secondary" aria-label="Open live demo of Estimate Simulator">
+              <i class="fas fa-external-link-alt" aria-hidden="true"></i> Live Demo
+            </a>
+            <a href="#" class="text-primary hover:text-secondary" aria-label="Open source code of Estimate Simulator on GitHub">
+              <i class="fab fa-github" aria-hidden="true"></i> Code
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================
+           Project 2 card
+           ================= -->
+      <div class="project-card rounded-xl overflow-hidden card-hover">
+        <div class="h-48 overflow-hidden">
+          <img
+            src="Images/2.png"
+            alt="AutoGuide — Android app preview"
+            class="w-full h-full object-cover"
+          />
+        </div>
+
+        <div class="p-6">
+          <h3 class="text-xl font-bold mb-2">AutoGuide — Android Application</h3>
+          <p class="text-slate-400 mb-4">
+            Car catalog with detail pages, persistent favorites, and quick access to the manufacturer’s site.
+            Highlights: list→detail flow • Room favorites • sharing & WebView
+          </p>
+
+          <div class="flex flex-wrap gap-2 mb-4">
+            <span class="px-3 py-1 bg-slate-700 rounded-full text-sm">React</span>
+            <span class="px-3 py-1 bg-slate-700 rounded-full text-sm">Firebase</span>
+            <span class="px-3 py-1 bg-slate-700 rounded-full text-sm">TailwindCSS</span>
+          </div>
+
+          <div class="flex space-x-3">
+            <a href="https://houhou03dz.github.io/carrosserie-yh-pro" class="text-primary hover:text-secondary" aria-label="Open live demo of AutoGuide">
+              <i class="fas fa-external-link-alt" aria-hidden="true"></i> Live Demo
+            </a>
+            <a href="#" class="text-primary hover:text-secondary" aria-label="Open source code of AutoGuide on GitHub">
+              <i class="fab fa-github" aria-hidden="true"></i> Code
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================
+           Project 3 card
+           ================= -->
+      <div class="project-card rounded-xl overflow-hidden card-hover">
+        <div class="h-48 overflow-hidden">
+          <img
+            src="Images/ChatGPT Image 15 août 2025, 22_21_37.png"
+            alt="Club Manager — Dashboard & API preview"
+            class="w-full h-full object-cover"
+          />
+        </div>
+
+        <div class="p-6">
+          <h3 class="text-xl font-bold mb-2">Club Manager — Dashboard & API</h3>
+          <p class="text-slate-400 mb-4">
+            Dashboard to track members, activities, and participation with charts and CSV export.
+            Highlights: REST API • filters & KPIs • exportable reports
+          </p>
+
+          <div class="flex flex-wrap gap-2 mb-4">
+            <span class="px-3 py-1 bg-slate-700 rounded-full text-sm">Next.js</span>
+            <span class="px-3 py-1 bg-slate-700 rounded-full text-sm">Chart.js</span>
+            <span class="px-3 py-1 bg-slate-700 rounded-full text-sm">TypeScript</span>
+          </div>
+
+          <div class="flex space-x-3">
+            <a href="https://houhou03dz.github.io/carrosserie-yh-pro" class="text-primary hover:text-secondary" aria-label="Open live demo of Club Manager">
+              <i class="fas fa-external-link-alt" aria-hidden="true"></i> Live Demo
+            </a>
+            <a href="#" class="text-primary hover:text-secondary" aria-label="Open source code of Club Manager on GitHub">
+              <i class="fab fa-github" aria-hidden="true"></i> Code
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================
+           Project 4 card
+           ================= -->
+      <div class="project-card rounded-xl overflow-hidden card-hover">
+        <div class="h-48 overflow-hidden">
+          <img
+            src="Images/4.png"
+            alt="Personal portfolio — showcase site preview"
+            class="w-full h-full object-cover"
+          />
+        </div>
+
+        <div class="p-6">
+          <h3 class="text-xl font-bold mb-2">Personal Portfolio — Showcase Site</h3>
+          <p class="text-slate-400 mb-4">
+            Responsive portfolio (dark/light) with projects section, experience timeline, and basic SEO/perf.
+            Highlights: clean design • fast loading • easy-to-update content
+          </p>
+
+          <div class="flex flex-wrap gap-2 mb-4">
+            <span class="px-3 py-1 bg-slate-700 rounded-full text-sm">JavaScript</span>
+            <span class="px-3 py-1 bg-slate-700 rounded-full text-sm">API</span>
+            <span class="px-3 py-1 bg-slate-700 rounded-full text-sm">CSS3</span>
+          </div>
+
+          <div class="flex space-x-3">
+            <a href="https://houhou03dz.github.io/carrosserie-yh-pro" class="text-primary hover:text-secondary" aria-label="Open live demo of Personal Portfolio">
+              <i class="fas fa-external-link-alt" aria-hidden="true"></i> Live Demo
+            </a>
+            <a href="#" class="text-primary hover:text-secondary" aria-label="Open source code of Personal Portfolio on GitHub">
+              <i class="fab fa-github" aria-hidden="true"></i> Code
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================
+           Project 5 card
+           ================= -->
+      <div class="project-card rounded-xl overflow-hidden card-hover">
+        <div class="h-48 overflow-hidden">
+          <img
+            src="Images/5.png"
+            alt="Social Media Analytics — dashboard preview"
+            class="w-full h-full object-cover"
+          />
+        </div>
+
+        <div class="p-6">
+          <h3 class="text-xl font-bold mb-2">Social Media Analytics — Dashboard</h3>
+          <p class="text-slate-400 mb-4">
+            Track reach, engagement, and trends with scheduled updates.
+            Highlights: real-time charts • OAuth accounts • time filters
+          </p>
+
+          <div class="flex flex-wrap gap-2 mb-4">
+            <span class="px-3 py-1 bg-slate-700 rounded-full text-sm">HTML5</span>
+            <span class="px-3 py-1 bg-slate-700 rounded-full text-sm">CSS3</span>
+            <span class="px-3 py-1 bg-slate-700 rounded-full text-sm">JavaScript</span>
+          </div>
+
+          <div class="flex space-x-3">
+            <a href="https://houhou03dz.github.io/carrosserie-yh-pro" class="text-primary hover:text-secondary" aria-label="Open live demo of Social Media Analytics">
+              <i class="fas fa-external-link-alt" aria-hidden="true"></i> Live Demo
+            </a>
+            <a href="#" class="text-primary hover:text-secondary" aria-label="Open source code of Social Media Analytics on GitHub">
+              <i class="fab fa-github" aria-hidden="true"></i> Code
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================
+           Project 6 card
+           ================= -->
+      <div class="project-card rounded-xl overflow-hidden card-hover">
+        <div class="h-48 overflow-hidden">
+          <img
+            src="Images/6.png"
+            alt="TeamCollab — real-time collaboration tool preview"
+            class="w-full h-full object-cover"
+          />
+        </div>
+
+        <div class="p-6">
+          <h3 class="text-xl font-bold mb-2">TeamCollab — Real-Time Collaboration Tool</h3>
+          <p class="text-slate-400 mb-4">
+            Lightweight tool for teams: chat, task boards, and roles with permissions.
+            Highlights: live messaging • kanban • notifications
+          </p>
+
+          <div class="flex flex-wrap gap-2 mb-4">
+            <span class="px-3 py-1 bg-slate-700 rounded-full text-sm">React</span>
+            <span class="px-3 py-1 bg-slate-700 rounded-full text-sm">Socket.io</span>
+            <span class="px-3 py-1 bg-slate-700 rounded-full text-sm">MongoDB</span>
+          </div>
+
+          <div class="flex space-x-3">
+            <a href="https://houhou03dz.github.io/carrosserie-yh-pro" class="text-primary hover:text-secondary" aria-label="Open live demo of TeamCollab">
+              <i class="fas fa-external-link-alt" aria-hidden="true"></i> Live Demo
+            </a>
+            <a href="#" class="text-primary hover:text-secondary" aria-label="Open source code of TeamCollab on GitHub">
+              <i class="fab fa-github" aria-hidden="true"></i> Code
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA to view the complete list -->
+    <div class="text-center mt-12">
+      <a href="#" class="px-8 py-3 rounded-full btn-primary font-medium inline-flex items-center" aria-label="View all projects">
+        View All Projects
+        <i class="fas fa-arrow-right ml-2" aria-hidden="true"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+    <!-- =============== -->
+    <!-- Section Contact  -->
+    <!-- =============== -->
+    <section id="contact" class="py-20 bg-dark">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">Get In <span class="gradient-text">Touch</span></h2>
+                <div class="w-20 h-1 bg-gradient-to-r from-primary to secondary mx-auto"></div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- Coordonnées -->
+                <div>
+                    <h3 class="text-2xl font-bold mb-6">Contact Information</h3>
+                    <p class="text-slate-400 mb-8">
+                        Feel free to reach out to me for any questions or opportunities. 
+                        I'm always open to discussing new projects, creative ideas or opportunities to be part of your vision.
+                    </p>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-start">
+                            <div class="bg-slate-800 p-3 rounded-full mr-4">
+                                <i class="fas fa-map-marker-alt text-primary text-xl" aria-hidden="true"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold mb-1">Location</h4>
+                                <!-- CORRECTION: "OTTAWA, CA" au lieu de "0TTAWA, Ca" -->
+                                <p class="text-slate-400">OTTAWA, Canada</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-slate-800 p-3 rounded-full mr-4">
+                                <i class="fas fa-envelope text-primary text-xl" aria-hidden="true"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold mb-1">Email</h4>
+                                <p class="text-slate-400">Hocine.abdallah@hotmail.com</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-slate-800 p-3 rounded-full mr-4">
+                                <i class="fas fa-phone-alt text-primary text-xl" aria-hidden="true"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold mb-1">Phone</h4>
+                                <p class="text-slate-400">+1 (438) 835-5109</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8">
+                        <h4 class="font-bold mb-4">Follow Me</h4>
+                        <div class="flex space-x-4">
+                           <a href="https://github.com/Houhou03DZ" class="social-icon text-xl w-10 h-10 flex items-center justify-center rounded-full bg-slate-800 hover:bg-primary" aria-label="GitHub">
+                        <i class="fab fa-github" aria-hidden="true"></i>
+                    </a>
+                    <a href="https://fr.linkedin.com/in/hocine-abdallah-740788136" class="social-icon text-xl w-10 h-10 flex items-center justify-center rounded-full bg-slate-800 hover:bg-blue-600" aria-label="LinkedIn">
+                        <i class="fab fa-linkedin-in" aria-hidden="true"></i>
+                 <!-- Instagram -->
+<a href="https://www.instagram.com/abdallah_hocine_03?igsh=MWZ2d2o3dHU5d3F6dg=="
+   class="social-icon text-xl w-10 h-10 flex items-center justify-center rounded-full bg-slate-800 hover:bg-pink-500"
+   aria-label="Instagram" target="_blank" rel="noopener">
+  <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+</a>
+
+<!-- Facebook -->
+<a href="https://www.facebook.com/share/1DKsA9kLex/?mibextid=wwXIfr"
+   class="social-icon text-xl w-10 h-10 flex items-center justify-center rounded-full bg-slate-800 hover:bg-blue-600"
+   aria-label="Facebook" target="_blank" rel="noopener">
+  <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
+</a>
+
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Formulaire (statique) -->
+                <div>
+                    <h3 class="text-2xl font-bold mb-6">Send Me a Message</h3>
+                    <!-- NOTE: sans backend, ce formulaire ne fait rien. On peut l'envoyer vers Formspree/EmailJS. -->
+                    <form class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="name" class="block mb-2 font-medium">Your Name</label>
+                                <input type="text" id="name" class="w-full px-4 py-3 rounded-lg contact-input focus:outline-none" required>
+                            </div>
+                            <div>
+                                <label for="email" class="block mb-2 font-medium">Your Email</label>
+                                <input type="email" id="email" class="w-full px-4 py-3 rounded-lg contact-input focus:outline-none" required>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="subject" class="block mb-2 font-medium">Subject</label>
+                            <input type="text" id="subject" class="w-full px-4 py-3 rounded-lg contact-input focus:outline-none" required>
+                        </div>
+                        <div>
+                            <label for="message" class="block mb-2 font-medium">Message</label>
+                            <textarea id="message" rows="5" class="w-full px-4 py-3 rounded-lg contact-input focus:outline-none" required></textarea>
+                        </div>
+                        <button type="submit" class="px-8 py-3 rounded-full btn-primary font-medium w-full">
+                            Send Message <i class="fas fa-paper-plane ml-2" aria-hidden="true"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- ========= -->
+    <!--  Footer   -->
+    <!-- ========= -->
+    <footer class="bg-darker py-12">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-6 md:mb-0">
+                    <a href="#" class="text-2xl font-bold gradient-text">Portfolio</a>
+                    <p class="text-slate-400 mt-2">© 2025 Hocine abdallah. All rights reserved.</p>
+                </div>
+                
+                <div class="flex space-x-6">
+                    <a href="https://github.com/Houhou03DZ" class="social-icon text-xl w-10 h-10 flex items-center justify-center rounded-full bg-slate-800 hover:bg-primary" aria-label="GitHub">
+                        <i class="fab fa-github" aria-hidden="true"></i>
+                    </a>
+                    <a href="https://fr.linkedin.com/in/hocine-abdallah-740788136" class="social-icon text-xl w-10 h-10 flex items-center justify-center rounded-full bg-slate-800 hover:bg-blue-600" aria-label="LinkedIn">
+                        <i class="fab fa-linkedin-in" aria-hidden="true"></i>
+                 <!-- Instagram -->
+<a href="https://www.instagram.com/abdallah_hocine_03?igsh=MWZ2d2o3dHU5d3F6dg=="
+   class="social-icon text-xl w-10 h-10 flex items-center justify-center rounded-full bg-slate-800 hover:bg-pink-500"
+   aria-label="Instagram" target="_blank" rel="noopener">
+  <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+</a>
+
+<!-- Facebook -->
+<a href="https://www.facebook.com/share/1DKsA9kLex/?mibextid=wwXIfr"
+   class="social-icon text-xl w-10 h-10 flex items-center justify-center rounded-full bg-slate-800 hover:bg-blue-600"
+   aria-label="Facebook" target="_blank" rel="noopener">
+  <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
+</a>
+
+                </div>
+            </div>
+            
+            <div class="border-t border-slate-800 mt-8 pt-8 text-center text-slate-500">
+                <p>Made with <i class="fas fa-heart text-red-500" aria-hidden="true"></i> and lots of <i cla
